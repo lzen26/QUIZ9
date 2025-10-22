@@ -1,65 +1,198 @@
-import Image from "next/image";
+'use client';
+import React, { useEffect, useState } from "react";
+import Head from "next/head";
+import {
+  Card,
+  Row,
+  Col,
+  Typography,
+  Spin,
+  ConfigProvider,
+  Button,
+} from "antd";
+import { ShoppingOutlined, ReloadOutlined } from "@ant-design/icons";
+import enUS from "antd/locale/en_US";
+
+const { Title, Text } = Typography;
+
+// ✅ Tambahkan tipe data produk agar TypeScript tahu strukturnya
+interface Product {
+  id: number;
+  title: string;
+  price: number;
+  thumbnail: string;
+}
 
 export default function Home() {
+  // ✅ Gunakan tipe Product[]
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  const fetchProducts = () => {
+    setLoading(true);
+    fetch("https://dummyjson.com/products?limit=8&sort=price")
+      .then((res) => res.json())
+      .then((data) => {
+        setProducts(data.products);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <ConfigProvider
+      locale={enUS}
+      theme={{
+        token: {
+          colorPrimary: "#a78bfa", // ungu lembut untuk dark theme
+          borderRadius: 18,
+          fontSize: 15,
+        },
+      }}
+    >
+      <Head>
+        <title>Stylish Product Gallery</title>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+          rel="stylesheet"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </Head>
+
+      <div
+        style={{
+          minHeight: "100vh",
+          padding: "60px 40px",
+          background: "linear-gradient(135deg, #000000 0%, #111111 100%)",
+          fontFamily: "'Poppins', sans-serif",
+          color: "#e9d5ff",
+        }}
+      >
+        {/* ===== HEADER ===== */}
+        <div style={{ textAlign: "center", marginBottom: 40 }}>
+          <Title
+            level={2}
+            style={{
+              color: "#c4b5fd",
+              letterSpacing: 1,
+              fontWeight: 700,
+              textShadow: "0 3px 10px rgba(0,0,0,0.6)",
+            }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <ShoppingOutlined /> Stylish Product Gallery
+          </Title>
+
+          <Text
+            style={{
+              display: "block",
+              color: "#a78bfa",
+              fontSize: 16,
+              marginBottom: 16,
+            }}
           >
-            Documentation
-          </a>
+            TEMUKAN PRODUK-PRODUK MAKE UP DISINI
+          </Text>
+
+          <Button
+            type="primary"
+            icon={<ReloadOutlined />}
+            onClick={fetchProducts}
+            style={{
+              background: "linear-gradient(135deg, #7c3aed, #a78bfa)",
+              border: "none",
+              borderRadius: 20,
+              padding: "0 20px",
+              boxShadow: "0 4px 15px rgba(124, 58, 237, 0.4)",
+            }}
+          >
+            Refresh
+          </Button>
         </div>
-      </main>
-    </div>
+
+        {/* ===== CONTENT ===== */}
+        {loading ? (
+          <div style={{ textAlign: "center", marginTop: 100 }}>
+            <Spin size="large" />
+          </div>
+        ) : (
+          <Row gutter={[24, 24]} justify="center">
+            {products.map((p) => (
+              <Col xs={24} sm={12} md={8} lg={6} key={p.id}>
+                <Card
+                  hoverable
+                  style={{
+                    borderRadius: 18,
+                    overflow: "hidden",
+                    background: "rgba(30,30,30,0.8)",
+                    backdropFilter: "blur(10px)",
+                    border: "1px solid rgba(124,58,237,0.3)",
+                    boxShadow:
+                      "0 6px 20px rgba(124, 58, 237, 0.25), 0 0 10px rgba(124, 58, 237, 0.15)",
+                    transition: "all 0.35s ease",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = "translateY(-8px)";
+                    e.currentTarget.style.boxShadow =
+                      "0 10px 30px rgba(124,58,237,0.4)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = "translateY(0)";
+                    e.currentTarget.style.boxShadow =
+                      "0 6px 20px rgba(124,58,237,0.25)";
+                  }}
+                  cover={
+                    <img
+                      alt={p.title}
+                      src={p.thumbnail}
+                      style={{
+                        height: 200,
+                        objectFit: "cover",
+                        borderTopLeftRadius: 18,
+                        borderTopRightRadius: 18,
+                        transition: "transform 0.4s ease",
+                      }}
+                      onMouseOver={(e) =>
+                        (e.currentTarget.style.transform = "scale(1.07)")
+                      }
+                      onMouseOut={(e) =>
+                        (e.currentTarget.style.transform = "scale(1)")
+                      }
+                    />
+                  }
+                >
+                  <Card.Meta
+                    title={
+                      <Text
+                        strong
+                        style={{
+                          fontSize: 16,
+                          color: "#c4b5fd",
+                          textTransform: "capitalize",
+                        }}
+                      >
+                        {p.title}
+                      </Text>
+                    }
+                    description={
+                      <Text
+                        style={{
+                          color: "#a78bfa",
+                          fontWeight: 600,
+                        }}
+                      >
+                        ${p.price}
+                      </Text>
+                    }
+                  />
+                </Card>
+              </Col>
+            ))}
+          </Row>
+        )}
+      </div>
+    </ConfigProvider>
   );
 }
